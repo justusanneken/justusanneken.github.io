@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPv6-Subnetting &ndash; Theorie &amp; Übungen</title>
+<meta name="description" content="Alle Schritte des IPv6-Subnettings mit Theorie und interaktiven Übungsaufgaben: Hexadezimal, Kurzschreibweise, Präfixlänge, Adresstypen, Subnetz-ID.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230f9d78'/%3E%3Ctext x='50' y='62' font-size='38' font-family='monospace' font-weight='bold' fill='white' text-anchor='middle'%3E%2F64%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="v6-page">
+
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../index.html"><span class="dot">/24</span> Subnetting Lernen</a>
+    <nav class="site-nav">
+      <a href="../ipv4/index.html">IPv4</a>
+      <a href="index.html" class="active">IPv6</a>
+    </nav>
+  </div>
+</header>
+
+<div class="topic-layout">
+  <nav class="toc">
+    <h4>IPv6 &middot; Schritte</h4>
+    <ol>
+      <li><a href="#grundlagen">Aufbau &amp; Hexadezimal</a></li>
+      <li><a href="#kurzschreibweise">Kurzschreibweise</a></li>
+      <li><a href="#praefix">Präfixlänge &amp; Netzbereich</a></li>
+      <li><a href="#typen">Adresstypen erkennen</a></li>
+      <li><a href="#subnetting">Subnetting mit Subnetz-ID</a></li>
+      <li><a href="#pruefung">Prüfungsaufgabe</a></li>
+    </ol>
+  </nav>
+
+  <main class="content">
+    <div class="intro-block">
+      <span class="badge badge-v6">IPv6</span>
+      <h1>IPv6-Subnetting</h1>
+      <p class="lead">Diese Seite erklärt IPv6-Adressen und das Subnetting mit IPv6 &ndash; von der Hexadezimal-Notation bis zur Bildung eigener /64-Subnetze. Jeder Abschnitt enthält Theorie und danach eine Übung mit zufällig generierten Aufgaben.</p>
+    </div>
+
+    <section class="step" id="grundlagen">
+      <span class="step-label">Schritt 1</span>
+      <h2>Aufbau einer IPv6-Adresse &amp; Hexadezimal</h2>
+      <p>Eine IPv6-Adresse ist <b>128 Bit</b> lang und wird in <b>8 Blöcken</b> zu je 16 Bit geschrieben, getrennt durch Doppelpunkte. Jeder Block wird <b>hexadezimal</b> (Basis 16, Ziffern 0&ndash;9 und a&ndash;f) mit bis zu 4 Zeichen dargestellt.</p>
+      <div class="example-box">
+        <div class="line"><span class="k">Vollständige Adresse</span><span>2001:0db8:0000:0000:0000:ff00:0042:8329</span></div>
+        <div class="line"><span class="k">8 Blöcke à 16 Bit</span><span>8 &times; 16 = 128 Bit</span></div>
+      </div>
+      <p>Ein Hex-Zeichen entspricht immer genau <b>4 Bit</b> (ein "Nibble"), z.&nbsp;B. <code>d = 1101</code>, <code>8 = 1000</code>. Ein vollständiger 16-Bit-Block wie <code>0db8</code> ist somit <code>0000 1101 1011 1000</code>.</p>
+
+      <div class="exercise" id="ex-hex">
+        <div class="exercise-header">
+          <h4>Übung: Hexadezimal &harr; Binär (ein Nibble)</h4>
+          <div class="exercise-controls">
+            <span class="score-pill" id="ex-hex-score">0/0 richtig</span>
+            <button data-act="new">Neue Aufgabe</button>
+            <button data-act="check" class="primary">Prüfen</button>
+            <button data-act="sol">Lösung</button>
+          </div>
+        </div>
+        <div class="task-text" id="ex-hex-task"></div>
+        <div class="field-grid" id="ex-hex-fields"></div>
+        <div class="feedback" id="ex-hex-feedback"></div>
+        <div class="solution" id="ex-hex-solution"></div>
+      </div>
+    </section>
+
+    <section class="step" id="kurzschreibweise">
+      <span class="step-label">Schritt 2</span>
+      <h2>Kurzschreibweise: Abkürzen &amp; Erweitern</h2>
+      <p>Damit IPv6-Adressen lesbarer sind, gelten zwei Abkürzungsregeln:</p>
+      <ol class="reg">
+        <li><b>Führende Nullen</b> in jedem Block dürfen weggelassen werden: <code>0db8</code> &rarr; <code>db8</code>.</li>
+        <li>Die <b>längste zusammenhängende Folge</b> von Blöcken, die nur aus Nullen besteht, darf <b>einmal</b> pro Adresse durch <code>::</code> ersetzt werden.</li>
+      </ol>
+      <div class="callout warn"><code>::</code> darf in einer Adresse nur <b>einmal</b> vorkommen &ndash; sonst wäre nicht mehr eindeutig, wie viele Nullblöcke gemeint sind.</div>
+      <div class="example-box">
+        <div class="line"><span class="k">Vollständig</span><span>2001:0db8:0000:0000:0000:ff00:0042:8329</span></div>
+        <div class="line"><span class="k">Führende Nullen weg</span><span>2001:db8:0:0:0:ff00:42:8329</span></div>
+        <div class="line"><span class="k">Nullfolge durch :: ersetzt</span><span>2001:db8::ff00:42:8329</span></div>
+      </div>
+
+      <div class="exercise" id="ex-abbrev">
+        <div class="exercise-header">
+          <h4>Übung: Adresse abkürzen</h4>
+          <div class="exercise-controls">
+            <span class="score-pill" id="ex-abbrev-score">0/0 richtig</span>
+            <button data-act="new">Neue Aufgabe</button>
+            <button data-act="check" class="primary">Prüfen</button>
+            <button data-act="sol">Lösung</button>
+          </div>
+        </div>
+        <div class="task-text" id="ex-abbrev-task"></div>
+        <div class="field-grid" id="ex-abbrev-fields"></div>
+        <div class="feedback" id="ex-abbrev-feedback"></div>
+        <div class="solution" id="ex-abbrev-solution"></div>
+      </div>
+
+      <div class="exercise" id="ex-expand">
+        <div class="exercise-header">
+          <h4>Übung: Adresse erweitern (vollständig ausschreiben)</h4>
+          <div class="exercise-controls">
+            <span class="score-pill" id="ex-expand-score">0/0 richtig</span>
+            <button data-act="new">Neue Aufgabe</button>
+            <button data-act="check" class="primary">Prüfen</button>
+            <button data-act="sol">Lösung</button>
+          </div>
+        </div>
+        <div class="task-text" id="ex-expand-task"></div>
+        <div class="field-grid" id="ex-expand-fields"></div>
+        <div class="feedback" id="ex-expand-feedback"></div>
+        <div class="solution" id="ex-expand-solution"></div>
+      </div>
+    </section>
+
+    <section class="step" id="praefix">
+      <span class="step-label">Schritt 3</span>
+      <h2>Präfixlänge &amp; Netzbereich bestimmen</h2>
+      <p>Wie bei IPv4 gibt die <b>Präfixlänge</b> (<code>/x</code>) an, wie viele Bits von links den Netzanteil bilden. Typisch bei IPv6:</p>
+      <table class="ref-table">
+        <thead><tr><th>Präfix</th><th>Verwendung</th></tr></thead>
+        <tbody>
+          <tr><td>/32 oder /48</td><td>Globales Routing-Präfix (an einen Standort/Kunden vergeben)</td></tr>
+          <tr><td>/64</td><td>Standardgröße für ein einzelnes Subnetz (Interface-ID = 64 Bit)</td></tr>
+          <tr><td>/128</td><td>Genau eine einzelne Adresse (z.&nbsp;B. Loopback <code>::1/128</code>)</td></tr>
+        </tbody>
+      </table>
+      <p>Im Gegensatz zu IPv4 gibt es bei IPv6 <b>keine Broadcastadresse</b>. Der Netzbereich eines Präfixes reicht von der Netzwerkadresse (alle Hostbits = 0) bis zur letzten Adresse (alle Hostbits = 1) &ndash; alle Adressen dazwischen sind grundsätzlich als Hostadressen nutzbar.</p>
+
+      <div class="exercise" id="ex-prefix">
+        <div class="exercise-header">
+          <h4>Übung: Netzwerkadresse &amp; letzte Adresse eines Präfixes</h4>
+          <div class="exercise-controls">
+            <span class="score-pill" id="ex-prefix-score">0/0 richtig</span>
+            <button data-act="new">Neue Aufgabe</button>
+            <button data-act="check" class="primary">Prüfen</button>
+            <button data-act="sol">Lösung</button>
+          </div>
+        </div>
+        <div class="task-text" id="ex-prefix-task"></div>
+        <div class="field-grid" id="ex-prefix-fields"></div>
+        <div class="feedback" id="ex-prefix-feedback"></div>
+        <div class="solution" id="ex-prefix-solution"></div>
+      </div>
+    </section>
+
+    <section class="step" id="typen">
+      <span class="step-label">Schritt 4</span>
+      <h2>Adresstypen erkennen</h2>
+      <p>Am Anfang (den ersten Bits bzw. Blöcken) einer IPv6-Adresse lässt sich ihr Typ ablesen:</p>
+      <table class="ref-table">
+        <thead><tr><th>Präfix</th><th>Typ</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">2000::/3</td><td>Global Unicast (öffentlich, weltweit routbar)</td></tr>
+          <tr><td class="mono">fe80::/10</td><td>Link-Local (nur im lokalen Segment gültig)</td></tr>
+          <tr><td class="mono">fc00::/7</td><td>Unique Local Address, ULA (privat, wie RFC1918 bei IPv4)</td></tr>
+          <tr><td class="mono">ff00::/8</td><td>Multicast</td></tr>
+          <tr><td class="mono">::1/128</td><td>Loopback</td></tr>
+          <tr><td class="mono">::/128</td><td>Unspecified Address (nicht zugewiesen)</td></tr>
+        </tbody>
+      </table>
+
+      <div class="exercise" id="ex-classify">
+        <div class="exercise-header">
+          <h4>Übung: Adresstyp zuordnen</h4>
+          <div class="exercise-controls">
+            <span class="score-pill" id="ex-classify-score">0/0 richtig</span>
+            <button data-act="new">Neue Aufgabe</button>
+            <button data-act="check" class="primary">Prüfen</button>
+            <button data-act="sol">Lösung</button>
+          </div>
+        </div>
+        <div class="task-text" id="ex-classify-task">Ordne jeder Adresse den richtigen Typ zu.</div>
+        <div class="classify-list" id="ex-classify-fields"></div>
+        <div class="feedback" id="ex-classify-feedback"></div>
+        <div class="solution" id="ex-classify-solution"></div>
+      </div>
+    </section>
+
+    <section class="step" id="subnetting">
+      <span class="step-label">Schritt 5</span>
+      <h2>Subnetting mit der Subnetz-ID</h2>
+      <p>Ein Provider vergibt üblicherweise ein <b>/48</b>-Präfix an einen Standort. Die Bits zwischen Position 48 und 64 (16 Bit) bilden die <b>Subnetz-ID</b> und stehen zur freien Aufteilung in eigene <b>/64</b>-Subnetze zur Verfügung &ndash; das ergibt bis zu 65.536 mögliche Subnetze.</p>
+      <div class="example-box">
+        <div class="line"><span class="k">Zugewiesenes Präfix</span><span>2001:db8:1234::/48</span></div>
+        <div class="line"><span class="k">Subnetz-ID einsetzen (z.&nbsp;B. 5)</span><span>2001:db8:1234:0005::/64</span></div>
+        <div class="line"><span class="k">Kurzschreibweise</span><span>2001:db8:1234:5::/64</span></div>
+      </div>
+      <p>Die Subnetz-Nummer wird also einfach als Hexadezimalwert in den vierten Block (Position 48&ndash;64) geschrieben.</p>
+
+      <div class="exercise" id="ex-subnetid">
+        <div class="exercise-header">
+          <h4>Übung: /64-Subnetz aus einem /48 bilden</h4>
+          <div class="exercise-controls">
+            <span class="score-pill" id="ex-subnetid-score">0/0 richtig</span>
+            <button data-act="new">Neue Aufgabe</button>
+            <button data-act="check" class="primary">Prüfen</button>
+            <button data-act="sol">Lösung</button>
+          </div>
+        </div>
+        <div class="task-text" id="ex-subnetid-task"></div>
+        <div class="field-grid" id="ex-subnetid-fields"></div>
+        <div class="feedback" id="ex-subnetid-feedback"></div>
+        <div class="solution" id="ex-subnetid-solution"></div>
+      </div>
+    </section>
+
+    <section class="step" id="pruefung">
+      <span class="step-label">Schritt 6</span>
+      <h2>Gemischte Prüfungsaufgabe</h2>
+      <p>Zum Abschluss: eine komplette Aufgabe, die mehrere Schritte kombiniert.</p>
+
+      <div class="exercise" id="ex-final6">
+        <div class="exercise-header">
+          <h4>Übung: Alles auf einmal</h4>
+          <div class="exercise-controls">
+            <span class="score-pill" id="ex-final6-score">0/0 richtig</span>
+            <button data-act="new">Neue Aufgabe</button>
+            <button data-act="check" class="primary">Prüfen</button>
+            <button data-act="sol">Lösung</button>
+          </div>
+        </div>
+        <div class="task-text" id="ex-final6-task"></div>
+        <div class="field-grid" id="ex-final6-fields"></div>
+        <div class="feedback" id="ex-final6-feedback"></div>
+        <div class="solution" id="ex-final6-solution"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<button class="jump-top" title="Nach oben">&uarr;</button>
+
+<footer class="site-footer">
+  <a href="../index.html">&larr; Zurück zur Übersicht</a>
+</footer>
+
+<script src="../assets/main.js"></script>
+<script src="ipv6.js"></script>
+</body>
+</html>

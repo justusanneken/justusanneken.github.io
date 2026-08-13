@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPv4-Subnetting &ndash; Theorie &amp; Übungen</title>
+<meta name="description" content="Alle Schritte des IPv4-Subnettings mit Theorie und interaktiven Übungsaufgaben: Binärumrechnung, CIDR, Hosts/Subnetze, Netzwerk- und Broadcastadresse, VLSM.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232f5dff'/%3E%3Ctext x='50' y='62' font-size='38' font-family='monospace' font-weight='bold' fill='white' text-anchor='middle'%3E%2F24%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../index.html"><span class="dot">/24</span> Subnetting Lernen</a>
+    <nav class="site-nav">
+      <a href="index.html" class="active">IPv4</a>
+      <a href="../ipv6/index.html">IPv6</a>
+    </nav>
+  </div>
+</header>
+
+<div class="topic-layout">
+  <nav class="toc">
+    <h4>IPv4 &middot; Schritte</h4>
+    <ol>
+      <li><a href="#grundlagen">Aufbau &amp; Binär</a></li>
+      <li><a href="#maske">Subnetzmaske &amp; CIDR</a></li>
+      <li><a href="#hosts">Hosts &amp; Subnetze</a></li>
+      <li><a href="#netzwerk">Netzwerkadresse</a></li>
+      <li><a href="#broadcast">Broadcastadresse</a></li>
+      <li><a href="#hostbereich">Hostbereich</a></li>
+      <li><a href="#fest">Feste Subnetze bilden</a></li>
+      <li><a href="#vlsm">VLSM</a></li>
+      <li><a href="#pruefung">Prüfungsaufgabe</a></li>
+    </ol>
+  </nav>
+
+  <main class="content">
+    <div class="intro-block">
+      <span class="badge badge-v4">IPv4</span>
+      <h1>IPv4-Subnetting</h1>
+      <p class="lead">Diese Seite führt durch alle Schritte, die zum Subnetten einer IPv4-Adresse nötig sind &ndash; von der Binärumrechnung bis zu VLSM. Jeder Abschnitt enthält eine Erklärung und danach eine Übung mit zufällig generierten Aufgaben.</p>
+    </div>
+
+    <section class="step" id="grundlagen">
+      <span class="step-label">Schritt 1</span>
+      <h2>Aufbau einer IPv4-Adresse &amp; Binärumrechnung</h2>
+      <p>Eine IPv4-Adresse besteht aus <b>32 Bit</b>, aufgeteilt in vier <b>Oktette</b> zu je 8 Bit. Jedes Oktett wird in der Dezimalschreibweise durch einen Wert von 0&ndash;255 dargestellt, getrennt durch Punkte, z.&nbsp;B. <code>192.168.1.10</code>.</p>
+      <p>Da Subnetzmasken und Adressbereiche letztlich mit Bits gerechnet werden, ist die Umrechnung zwischen Dezimal und Binär die Grundlage für alle weiteren Schritte.</p>
+      <div class="example-box">
+        <div class="line"><span class="k">Oktett-Stellenwerte</span><span>128&nbsp;64&nbsp;32&nbsp;16&nbsp;8&nbsp;4&nbsp;2&nbsp;1</span></div>
+        <div class="line"><span class="k">Beispiel 168 dezimal</span><span>1&nbsp;0&nbsp;1&nbsp;0&nbsp;1&nbsp;0&nbsp;0&nbsp;0 &rarr; 128+32+8 = 168</span></div>
+      </div>
+      <p>Tipp: Um eine Dezimalzahl in Binär umzuwandeln, ziehst du von links nach rechts die größtmöglichen Zweierpotenzen ab (128, 64, 32, 16, 8, 4, 2, 1) und notierst 1, wenn der Wert passt, sonst 0.</p>
+
+      <div class="exercise" id="ex-binary">
+        <div class="exercise-header">
+          <h4>Übung: Dezimal &harr; Binär (ein Oktett)</h4>
+          <div class="exercise-controls">
+            <span class="score-pill" id="ex-binary-score">0/0 richtig</span>
+            <button data-act="new">Neue Aufgabe</button>
+            <button data-act="check" class="primary">Prüfen</button>
+            <button data-act="sol">Lösung</button>
+          </div>
+        </div>
+        <div class="task-text" id="ex-binary-task"></div>
+        <div class="field-grid" id="ex-binary-fields"></div>
+        <div class="feedback" id="ex-binary-feedback"></div>
+        <div class="solution" id="ex-binary-solution"></div>
+      </div>
+    </section>
+
+    <section class="step" id="maske">
+      <span class="step-label">Schritt 2</span>
+      <h2>Subnetzmaske &amp; CIDR-Schreibweise</h2>
+      <p>Die Subnetzmaske legt fest, welcher Teil einer Adresse das <b>Netz</b> und welcher Teil den <b>Host</b> bezeichnet. Gesetzte Bits (1) markieren den Netzanteil, ungesetzte Bits (0) den Hostanteil. Die Maske besteht immer aus einer zusammenhängenden Folge von Einsen gefolgt von Nullen.</p>
+      <p>Statt der vollen Maske schreibt man meist die <b>CIDR-Notation</b> (<code>/x</code>), die einfach die Anzahl der gesetzten Bits angibt, z.&nbsp;B. <code>/24</code> = 24 Einsen.</p>
+      <table class="ref-table">
+        <thead><tr><th>CIDR</th><th class="mono">Maske</th><th>CIDR</th><th class="mono">Maske</th></tr></thead>
+        <tbody>
+          <tr><td>/24</td><td class="mono">255.255.255.0</td><td>/28</td><td class="mono">255.255.255.240</td></tr>
+          <tr><td>/25</td><td class="mono">255.255.255.128</td><td>/29</td><td class="mono">255.255.255.248</td></tr>
+          <tr><td>/26</td><td class="mono">255.255.255.192</td><td>/30</td><td class="mono">255.255.255.252</td></tr>
+          <tr><td>/27</td><td class="mono">255.255.255.224</td><td>/31</td><td class="mono">255.255.255.254</td></tr>
+        </tbody>
+      </table>
+      <div class="callout">Historische Netzklassen (A: /8, B: /16, C: /24) spielen heute keine Rolle mehr &ndash; mit CIDR ist jede Präfixlänge von /1 bis /32 erlaubt (klassenloses Routing).</div>
+
+      <div class="exercise" id="ex-mask">
+        <div class="exercise-header">
+          <h4>Übung: CIDR &harr; Subnetzmaske</h4>
+          <div class="exercise-controls">
+            <span class="score-pill" id="ex-mask-score">0/0 richtig</span>
+            <button data-act="new">Neue Aufgabe</button>
+            <button data-act="check" class="primary">Prüfen</button>
+            <button data-act="sol">Lösung</button>
+          </div>
+        </div>
+        <div class="task-text" id="ex-mask-task"></div>
+        <div class="field-grid" id="ex-mask-fields"></div>
+        <div class="feedback" id="ex-mask-feedback"></div>
+        <div class="solution" id="ex-mask-solution"></div>
+      </div>
+    </section>
+
+    <section class="step" id="hosts">
+      <span class="step-label">Schritt 3</span>
+      <h2>Anzahl Hosts &amp; Subnetze berechnen</h2>
+      <p>Die Anzahl der Hostbits ergibt sich aus <code>32 &minus; Präfixlänge</code>. Aus den Hostbits lässt sich die Anzahl nutzbarer Hostadressen berechnen:</p>
+      <div class="example-box">
+        <div class="line"><span class="k">Nutzbare Hosts</span><span>2^(Hostbits) &minus; 2</span></div>
+        <div class="line"><span class="k">Warum &minus;2?</span><span>Netzwerkadresse und Broadcastadresse sind reserviert</span></div>
+      </div>
+      <p>Umgekehrt kannst du aus einer geforderten Hostanzahl die nötige Präfixlänge bestimmen: Suche die kleinste Zweierpotenz, die mindestens <code>Hosts&nbsp;+&nbsp;2</code> ergibt.</p>
+      <div class="callout">Sonderfälle: <code>/31</code> hat laut RFC 3021 keine Netzwerk-/Broadcastadresse und wird für Punkt-zu-Punkt-Verbindungen mit 2 nutzbaren Adressen verwendet. <code>/32</code> bezeichnet genau eine einzelne Hostadresse.</div>
+
+      <div class="exercise" id="ex-hosts">
+        <div class="exercise-header">
+          <h4>Übung: Hosts pro Subnetz</h4>
+          <div class="exercise-controls">
+            <span class="score-pill" id="ex-hosts-score">0/0 richtig</span>
+            <button data-act="new">Neue Aufgabe</button>
+            <button data-act="check" class="primary">Prüfen</button>
+            <button data-act="sol">Lösung</button>
+          </div>
+        </div>
+        <div class="task-text" id="ex-hosts-task"></div>
+        <div class="field-grid" id="ex-hosts-fields"></div>
+        <div class="feedback" id="ex-hosts-feedback"></div>
+        <div class="solution" id="ex-hosts-solution"></div>
+      </div>
+
+      <div class="exercise" id="ex-needprefix">
+        <div class="exercise-header">
+          <h4>Übung: Passende Präfixlänge finden</h4>
+          <div class="exercise-controls">
+            <span class="score-pill" id="ex-needprefix-score">0/0 richtig</span>
+            <button data-act="new">Neue Aufgabe</button>
+            <button data-act="check" class="primary">Prüfen</button>
+            <button data-act="sol">Lösung</button>
+          </div>
+        </div>
+        <div class="task-text" id="ex-needprefix-task"></div>
+        <div class="field-grid" id="ex-needprefix-fields"></div>
+        <div class="feedback" id="ex-needprefix-feedback"></div>
+        <div class="solution" id="ex-needprefix-solution"></div>
+      </div>
+    </section>
+
+    <section class="step" id="netzwerk">
+      <span class="step-label">Schritt 4</span>
+      <h2>Netzwerkadresse berechnen</h2>
+      <p>Die Netzwerkadresse erhältst du, indem du die IP-Adresse bitweise mit der Subnetzmaske <b>UND</b>-verknüpfst (<code>IP AND Maske</code>). Praktischer Trick ohne Binärrechnung: Bestimme das Oktett, in dem die Maske nicht 255 oder 0 ist (das "interessante Oktett"), berechne die <b>Blockgröße</b> <code>256 &minus; Maskenwert</code> und runde den IP-Wert in diesem Oktett auf das nächste Vielfache der Blockgröße ab.</p>
+      <div class="example-box">
+        <div class="line"><span class="k">Adresse</span><span>192.168.1.130 /26</span></div>
+        <div class="line"><span class="k">Maske</span><span>255.255.255.192</span></div>
+        <div class="line"><span class="k">Blockgröße</span><span>256 &minus; 192 = 64</span></div>
+        <div class="line"><span class="k">Vielfache von 64</span><span>0, 64, 128, 192</span></div>
+        <div class="line"><span class="k">130 liegt zwischen</span><span>128 und 192 &rarr; Netz = 128</span></div>
+        <div class="line"><span class="k">Netzwerkadresse</span><span>192.168.1.128</span></div>
+      </div>
+
+      <div class="exercise" id="ex-network">
+        <div class="exercise-header">
+          <h4>Übung: Netzwerkadresse bestimmen</h4>
+          <div class="exercise-controls">
+            <span class="score-pill" id="ex-network-score">0/0 richtig</span>
+            <button data-act="new">Neue Aufgabe</button>
+            <button data-act="check" class="primary">Prüfen</button>
+            <button data-act="sol">Lösung</button>
+          </div>
+        </div>
+        <div class="task-text" id="ex-network-task"></div>
+        <div class="field-grid" id="ex-network-fields"></div>
+        <div class="feedback" id="ex-network-feedback"></div>
+        <div class="solution" id="ex-network-solution"></div>
+      </div>
+    </section>
+
+    <section class="step" id="broadcast">
+      <span class="step-label">Schritt 5</span>
+      <h2>Broadcastadresse berechnen</h2>
+      <p>Die Broadcastadresse ist die <b>letzte</b> Adresse eines Subnetzes &ndash; im interessanten Oktett der nächste Block-Grenzwert minus 1, alle folgenden Oktette werden auf 255 gesetzt. Kurz: <code>Broadcast = Netzwerkadresse + Blockgröße &minus; 1</code> (im interessanten Oktett).</p>
+      <div class="example-box">
+        <div class="line"><span class="k">Netzwerkadresse</span><span>192.168.1.128 /26</span></div>
+        <div class="line"><span class="k">nächste Blockgrenze</span><span>192</span></div>
+        <div class="line"><span class="k">Broadcastadresse</span><span>192.168.1.191 (192 &minus; 1)</span></div>
+      </div>
+
+      <div class="exercise" id="ex-broadcast">
+        <div class="exercise-header">
+          <h4>Übung: Broadcastadresse bestimmen</h4>
+          <div class="exercise-controls">
+            <span class="score-pill" id="ex-broadcast-score">0/0 richtig</span>
+            <button data-act="new">Neue Aufgabe</button>
+            <button data-act="check" class="primary">Prüfen</button>
+            <button data-act="sol">Lösung</button>
+          </div>
+        </div>
+        <div class="task-text" id="ex-broadcast-task"></div>
+        <div class="field-grid" id="ex-broadcast-fields"></div>
+        <div class="feedback" id="ex-broadcast-feedback"></div>
+        <div class="solution" id="ex-broadcast-solution"></div>
+      </div>
+    </section>
+
+    <section class="step" id="hostbereich">
+      <span class="step-label">Schritt 6</span>
+      <h2>Gültiger Hostbereich</h2>
+      <p>Zwischen Netzwerk- und Broadcastadresse liegen die nutzbaren Hostadressen: die <b>erste</b> nutzbare Adresse ist Netzwerkadresse&nbsp;+1, die <b>letzte</b> ist Broadcastadresse&nbsp;&minus;1.</p>
+
+      <div class="exercise" id="ex-range">
+        <div class="exercise-header">
+          <h4>Übung: Erste &amp; letzte nutzbare Adresse</h4>
+          <div class="exercise-controls">
+            <span class="score-pill" id="ex-range-score">0/0 richtig</span>
+            <button data-act="new">Neue Aufgabe</button>
+            <button data-act="check" class="primary">Prüfen</button>
+            <button data-act="sol">Lösung</button>
+          </div>
+        </div>
+        <div class="task-text" id="ex-range-task"></div>
+        <div class="field-grid" id="ex-range-fields"></div>
+        <div class="feedback" id="ex-range-feedback"></div>
+        <div class="solution" id="ex-range-solution"></div>
+      </div>
+    </section>
+
+    <section class="step" id="fest">
+      <span class="step-label">Schritt 7</span>
+      <h2>Ein Netz in gleich große Subnetze aufteilen</h2>
+      <p>Um ein Netz in <i>N</i> gleich große Subnetze aufzuteilen, brauchst du zusätzliche Netzbits: Suche die kleinste Zahl <i>b</i>, für die <code>2^b &ge; N</code> gilt, und addiere <i>b</i> zur ursprünglichen Präfixlänge. Die einzelnen Subnetze ergeben sich, indem man ab der Basis-Netzwerkadresse fortlaufend die neue Blockgröße addiert.</p>
+      <div class="example-box">
+        <div class="line"><span class="k">Basis</span><span>192.168.1.0 /24, benötigt: 4 Subnetze</span></div>
+        <div class="line"><span class="k">2^b &ge; 4</span><span>b = 2 &rarr; neues Präfix /26</span></div>
+        <div class="line"><span class="k">Blockgröße</span><span>256 &minus; 192 = 64</span></div>
+        <div class="line"><span class="k">Subnetze</span><span>.0/26, .64/26, .128/26, .192/26</span></div>
+      </div>
+
+      <div class="exercise" id="ex-fixed">
+        <div class="exercise-header">
+          <h4>Übung: Subnetzliste erzeugen</h4>
+          <div class="exercise-controls">
+            <span class="score-pill" id="ex-fixed-score">0/0 richtig</span>
+            <button data-act="new">Neue Aufgabe</button>
+            <button data-act="check" class="primary">Prüfen</button>
+            <button data-act="sol">Lösung</button>
+          </div>
+        </div>
+        <div class="task-text" id="ex-fixed-task"></div>
+        <div id="ex-fixed-fields"></div>
+        <div class="feedback" id="ex-fixed-feedback"></div>
+        <div class="solution" id="ex-fixed-solution"></div>
+      </div>
+    </section>
+
+    <section class="step" id="vlsm">
+      <span class="step-label">Schritt 8</span>
+      <h2>VLSM &ndash; Variable Length Subnet Masking</h2>
+      <p>Bei VLSM werden Subnetze <b>unterschiedlicher Größe</b> aus einem Adressblock gebildet, um Adressen möglichst sparsam zu vergeben. Vorgehen:</p>
+      <ol class="reg">
+        <li>Anforderungen nach benötigter Hostanzahl <b>absteigend</b> sortieren.</li>
+        <li>Für jede Anforderung die kleinstmögliche Blockgröße wählen (<code>2^h &minus; 2 &ge; benötigte Hosts</code>).</li>
+        <li>Das jeweils nächste Subnetz direkt hinter dem vorherigen belegen (nächste freie Adresse als neue Netzwerkadresse).</li>
+        <li>Für jedes Subnetz Netzwerk-, Broadcast- und Hostbereich wie in den Schritten 4&ndash;6 bestimmen.</li>
+      </ol>
+
+      <div class="exercise" id="ex-vlsm">
+        <div class="exercise-header">
+          <h4>Übung: VLSM-Aufteilung</h4>
+          <div class="exercise-controls">
+            <span class="score-pill" id="ex-vlsm-score">0 Aufgaben erzeugt</span>
+            <button data-act="new">Neue Aufgabe</button>
+            <button data-act="sol">Lösung anzeigen</button>
+          </div>
+        </div>
+        <div class="task-text" id="ex-vlsm-task"></div>
+        <ul class="vlsm-req-list" id="ex-vlsm-reqs"></ul>
+        <p style="color:var(--muted);font-size:0.85rem">Berechne für jede Abteilung Netzwerkadresse, Maske/CIDR, Broadcastadresse und nutzbaren Hostbereich auf Papier oder im Kopf &ndash; dann mit der Lösung vergleichen.</p>
+        <div class="solution" id="ex-vlsm-solution"></div>
+      </div>
+    </section>
+
+    <section class="step" id="pruefung">
+      <span class="step-label">Schritt 9</span>
+      <h2>Gemischte Prüfungsaufgabe</h2>
+      <p>Zum Abschluss: eine komplette Aufgabe wie in der Prüfung &ndash; aus IP-Adresse und Präfix müssen alle Kennwerte auf einmal bestimmt werden.</p>
+
+      <div class="exercise" id="ex-final">
+        <div class="exercise-header">
+          <h4>Übung: Alles auf einmal</h4>
+          <div class="exercise-controls">
+            <span class="score-pill" id="ex-final-score">0/0 richtig</span>
+            <button data-act="new">Neue Aufgabe</button>
+            <button data-act="check" class="primary">Prüfen</button>
+            <button data-act="sol">Lösung</button>
+          </div>
+        </div>
+        <div class="task-text" id="ex-final-task"></div>
+        <div class="field-grid" id="ex-final-fields"></div>
+        <div class="feedback" id="ex-final-feedback"></div>
+        <div class="solution" id="ex-final-solution"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<button class="jump-top" title="Nach oben">&uarr;</button>
+
+<footer class="site-footer">
+  <a href="../index.html">&larr; Zurück zur Übersicht</a>
+</footer>
+
+<script src="../assets/main.js"></script>
+<script src="ipv4.js"></script>
+</body>
+</html>
